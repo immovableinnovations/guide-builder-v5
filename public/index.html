@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GUIDE BUILDER // AI-POWERED</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Inter:wght@400;500&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ── THEME VARS ─────────────────────────────────────────────────────────── */
+:root{
+  --bg:#0a0c0f;--panel:#111418;--border:#1e2530;--border2:#2a3545;
+  --accent:#00e5ff;--green:#00ff88;--red:#ff3b3b;--yellow:#ffd600;--orange:#ff6b00;
+  --text:#c8d8e8;--dim:#4a5a6a;--dim2:#6a7a8a;
+  --font-ui:'Share Tech Mono',monospace;--font-body:'Share Tech Mono',monospace;
+}
+body.light{
+  --bg:#f0f4f8;--panel:#ffffff;--border:#d0dae6;--border2:#b8c8d8;
+  --text:#1a2a3a;--dim:#7a8a9a;--dim2:#5a6a7a;
+}
+
+/* ── BASE ───────────────────────────────────────────────────────────────── */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--font-ui);min-height:100vh;transition:background .3s,color .3s}
+body:not(.light)::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.025) 2px,rgba(0,0,0,.025) 4px);pointer-events:none;z-index:9999}
+
+/* ── HEADER ─────────────────────────────────────────────────────────────── */
+.hdr{background:var(--panel);border-bottom:1px solid var(--border);padding:12px 18px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;gap:10px}
+.logo{font-family:'Orbitron',sans-serif;font-size:1rem;color:var(--accent);letter-spacing:.2em;display:flex;align-items:center;gap:9px;cursor:pointer;flex-shrink:0}
+.dot{width:8px;height:8px;background:var(--green);border-radius:50%;animation:blink 2s ease-in-out infinite;flex-shrink:0}
+@keyframes blink{0%,100%{opacity:1;box-shadow:0 0 8px var(--green)}50%{opacity:.3;box-shadow:none}}
+.hdr-r{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+
+/* ── BUTTONS ─────────────────────────────────────────────────────────────── */
+.btn{font-family:'Orbitron',sans-serif;font-size:.56rem;padding:7px 12px;border-radius:2px;cursor:pointer;letter-spacing:.07em;transition:all .2s;border:1px solid transparent;white-space:nowrap}
+.btn:disabled{opacity:.3;cursor:not-allowed}
+.btn-a{background:var(--accent);color:#000;border-color:var(--accent)}.btn-a:not(:disabled):hover{background:transparent;color:var(--accent)}
+.btn-o{background:transparent;color:var(--accent);border-color:var(--accent)}.btn-o:not(:disabled):hover{background:var(--accent);color:#000}
+.btn-g{background:var(--green);color:#000;border-color:var(--green)}.btn-g:not(:disabled):hover{background:transparent;color:var(--green)}
+.btn-gh{background:transparent;color:var(--dim2);border-color:var(--border2)}.btn-gh:not(:disabled):hover{border-color:var(--accent);color:var(--accent)}
+.btn-d{background:transparent;color:var(--red);border-color:rgba(255,59,59,.4)}.btn-d:not(:disabled):hover{background:rgba(255,59,59,.1)}
+.btn-y{background:transparent;color:var(--yellow);border-color:rgba(255,214,0,.4)}.btn-y:not(:disabled):hover{background:rgba(255,214,0,.08)}
+.btn-sm{padding:4px 9px;font-size:.52rem}
+.btn-icon{padding:6px 9px;font-size:.85rem;line-height:1}
+
+/* ── SCREENS ─────────────────────────────────────────────────────────────── */
+.screen{display:none}.screen.active{display:block}
+#homeScreen.active{display:flex;flex-direction:column;align-items:center;padding:32px 20px 60px}
+#genScreen.active{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:calc(100vh - 52px);padding:40px;gap:20px}
+
+/* ── HOME ────────────────────────────────────────────────────────────────── */
+.hero{text-align:center;margin-bottom:24px;width:100%;max-width:700px}
+.eyebrow{font-family:'Orbitron',sans-serif;font-size:.56rem;color:var(--dim2);letter-spacing:.28em;margin-bottom:10px}
+.hero-title{font-family:'Orbitron',sans-serif;font-size:clamp(1.4rem,4vw,2.5rem);color:var(--accent);letter-spacing:.08em;line-height:1.1;margin-bottom:10px}
+.hero-sub{font-size:.82rem;color:var(--dim2);line-height:1.7;max-width:480px;margin:0 auto}
+
+/* CARD */
+.card{width:100%;max-width:700px;background:var(--panel);border:1px solid var(--border2);border-radius:6px;padding:20px;position:relative}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);border-radius:6px 6px 0 0}
+.lbl{font-family:'Orbitron',sans-serif;font-size:.57rem;color:var(--accent);letter-spacing:.13em;margin-bottom:8px}
+
+/* KEY */
+#keySection{margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.key-row{display:flex;gap:6px;margin-bottom:5px}
+#keyInp{flex:1;min-width:0;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:var(--font-body);font-size:.8rem;padding:8px 10px;border-radius:3px;outline:none;transition:border-color .2s}
+#keyInp:focus{border-color:var(--yellow)}
+#keySaved{display:none;font-size:.67rem;color:var(--green);margin-bottom:6px;align-items:center;gap:5px}
+#keySaved.show{display:flex}
+.key-hint{font-size:.64rem;color:var(--dim);line-height:1.5}
+.key-hint a{color:var(--accent);text-decoration:none}
+
+/* PROMPT */
+#promptInp{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:var(--font-body);font-size:.85rem;line-height:1.7;padding:12px;border-radius:3px;resize:none;min-height:68px;max-height:320px;outline:none;transition:border-color .2s;overflow:hidden;field-sizing:content}
+#promptInp:focus{border-color:var(--accent)}
+
+/* ATTACHMENTS */
+.att-wrap{margin-top:12px}
+.drop{border:1px dashed var(--border2);border-radius:4px;padding:12px;text-align:center;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.drop:hover,.drop.over{border-color:var(--accent);background:rgba(0,229,255,.04)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.drop-hint{font-size:.7rem;color:var(--dim2);line-height:1.5}
+.drop-hint b{color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.chip{display:flex;align-items:center;gap:5px;background:rgba(0,229,255,.07);border:1px solid rgba(0,229,255,.2);border-radius:3px;padding:4px 8px;font-size:.67rem;max-width:200px}
+.chip-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.chip-t{font-size:.55rem;color:var(--accent);flex-shrink:0}
+.chip-x{color:var(--dim);cursor:pointer;font-size:.76rem;flex-shrink:0}.chip-x:hover{color:var(--red)}
+
+/* PILLS */
+.pill-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:12px;align-items:center;transition:opacity .25s,max-height .3s;max-height:80px;overflow:hidden}
+.pill-row.collapsed{opacity:0;max-height:0;margin-top:0;pointer-events:none}
+.pill-lbl{font-size:.63rem;color:var(--dim)}
+.pill{background:rgba(0,229,255,.05);border:1px solid var(--border);color:var(--dim2);font-size:.63rem;padding:4px 9px;border-radius:20px;cursor:pointer;transition:all .2s;font-family:var(--font-body)}
+.pill:hover{border-color:var(--accent);color:var(--accent);background:rgba(0,229,255,.08)}
+.pill.suggest{border-color:rgba(255,214,0,.3);color:var(--yellow);background:rgba(255,214,0,.04)}
+.pill.suggest:hover{background:rgba(255,214,0,.1)}
+
+.pf{display:flex;align-items:center;justify-content:space-between;margin-top:12px;flex-wrap:wrap;gap:7px}
+.cc{font-size:.65rem;color:var(--dim)}
+.err{background:rgba(255,59,59,.08);border:1px solid rgba(255,59,59,.3);border-radius:3px;padding:10px;color:#ff8888;font-size:.77rem;line-height:1.7;margin-top:10px}
+.err code{font-size:.67rem;color:var(--dim);display:block;margin-top:5px;white-space:pre-wrap;word-break:break-all}
+
+/* HOME HISTORY STRIP */
+#homeHist{width:100%;max-width:700px;margin-top:18px;display:none}
+.home-hist-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.home-hist-title{font-family:'Orbitron',sans-serif;font-size:.58rem;color:var(--accent);letter-spacing:.13em}
+.home-hist-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.hmc{background:var(--panel);border:1px solid var(--border);border-radius:4px;padding:11px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.hmc:hover{border-color:var(--accent)}
+.hmc-top{position:absolute;top:0;left:0;right:0;height:2px}
+.hmc-icon{font-size:1.3rem;margin-bottom:5px}
+.hmc-title{font-family:'Orbitron',sans-serif;font-size:.6rem;color:var(--text);letter-spacing:.06em;margin-bottom:3px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hmc-meta{display:flex;align-items:center;justify-content:space-between;margin-top:5px}
+.hmc-date{font-size:.58rem;color:var(--dim)}
+.hmc-steps{font-size:.57rem;color:var(--accent);font-family:'Orbitron',sans-serif}
+.hmc-del{position:absolute;top:6px;right:7px;color:var(--dim);cursor:pointer;font-size:.72rem;opacity:0;transition:opacity .2s}
+.hmc:hover .hmc-del{opacity:1}
+.hmc-del:hover{color:var(--red)}
+
+/* GENERATING */
+.gen-orb{width:72px;height:72px;border-radius:50%;border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:1.8rem;animation:glow 2s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 20px rgba(0,229,255,.3)}50%{box-shadow:0 0 50px rgba(0,229,255,.7)}}
+.gen-ttl{font-family:'Orbitron',sans-serif;color:var(--accent);font-size:.9rem;letter-spacing:.2em}
+.gen-st{color:var(--dim2);font-size:.77rem;min-height:1.2em}
+.bar-wrap{width:100%;max-width:340px;height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.bar{height:100%;background:linear-gradient(90deg,var(--green),var(--accent));border-radius:2px;width:0;transition:width .5s ease}
+
+/* GUIDE */
+#guideScreen.active{display:block}
+.g-inner{padding:18px;max-width:860px;margin:0 auto}
+.g-title{font-family:'Orbitron',sans-serif;font-size:clamp(1rem,3vw,1.7rem);text-align:center;letter-spacing:.13em;margin-bottom:4px}
+.g-sub{text-align:center;color:var(--dim);font-size:.75rem;margin-bottom:18px;letter-spacing:.1em}
+.pw{background:var(--border);height:3px;border-radius:2px;margin-bottom:16px;overflow:hidden}
+.pb{height:100%;transition:width .4s}
+.snav{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
+.sbtn{background:var(--panel);border:1px solid var(--border);color:var(--dim);font-family:'Orbitron',sans-serif;font-size:.52rem;padding:5px 10px;cursor:pointer;letter-spacing:.05em;transition:all .2s;border-radius:2px}
+.sbtn:hover{border-color:var(--accent);color:var(--accent)}
+.sp{display:none}.sp.active{display:block;animation:up .3s ease}
+@keyframes up{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.sc{background:var(--panel);border:1px solid var(--border);border-radius:4px;padding:18px;margin-bottom:14px;position:relative;overflow:hidden}
+.sh{font-family:'Orbitron',sans-serif;font-size:.78rem;letter-spacing:.1em;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.sn{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.66rem;font-weight:900;flex-shrink:0;color:#000}
+
+/* BLOCKS */
+.wb{background:rgba(255,59,59,.08);border:1px solid rgba(255,59,59,.4);border-radius:3px;padding:9px 12px;margin-bottom:10px;color:#ff8888;font-size:.77rem;line-height:1.6}.wb::before{content:'⚠ ';font-weight:bold}
+.ib{background:rgba(0,229,255,.05);border:1px solid rgba(0,229,255,.2);border-radius:3px;padding:9px 12px;margin-bottom:10px;color:#88d8e8;font-size:.77rem;line-height:1.6}
+.gb{background:rgba(0,255,136,.05);border:1px solid rgba(0,255,136,.2);border-radius:3px;padding:9px 12px;margin-bottom:10px;color:#88ffcc;font-size:.77rem;line-height:1.6}.gb::before{content:'✓ ';font-weight:bold}
+.tb{font-size:.81rem;line-height:1.7;margin-bottom:8px;font-family:var(--font-body)}
+.cl{list-style:none;margin:6px 0}
+.ci{padding:5px 0;border-bottom:1px solid var(--border);font-size:.79rem;display:flex;align-items:flex-start;gap:8px;line-height:1.5}.ci:last-child{border-bottom:none}
+.cb{width:15px;height:15px;border:1px solid var(--dim);border-radius:2px;flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;margin-top:2px;font-size:10px;color:#000}.cb.on{background:var(--green);border-color:var(--green)}
+.dt{width:100%;border-collapse:collapse;font-size:.75rem;margin:8px 0}
+.dt th{padding:7px 8px;text-align:left;border:1px solid var(--border);font-family:'Orbitron',sans-serif;font-size:.59rem;letter-spacing:.05em}
+.dt td{padding:6px 8px;border:1px solid var(--border);vertical-align:top;line-height:1.5;font-family:var(--font-body)}
+.dt tr:nth-child(even) td{background:rgba(0,0,0,.06)}
+.nr{display:flex;justify-content:space-between;margin-top:16px;gap:10px}
+
+/* EDIT MODE */
+.edit-bar{display:none;background:rgba(255,214,0,.06);border:1px solid rgba(255,214,0,.25);border-radius:4px;padding:10px 14px;margin-bottom:14px;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.edit-bar.show{display:flex}
+.edit-bar-msg{font-size:.72rem;color:var(--yellow)}
+.edit-field{background:var(--bg);border:1px solid var(--border2);color:var(--text);font-family:var(--font-body);font-size:.82rem;padding:6px 9px;border-radius:3px;outline:none;transition:border-color .2s;width:100%}
+.edit-field:focus{border-color:var(--yellow)}
+.block-edit{background:var(--bg);border:1px dashed var(--border2);border-radius:3px;padding:9px;margin-bottom:8px;position:relative}
+.block-edit textarea{width:100%;background:transparent;border:none;color:var(--text);font-family:var(--font-body);font-size:.8rem;line-height:1.6;resize:vertical;min-height:44px;outline:none}
+.block-edit-hdr{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.block-type-tag{font-family:'Orbitron',sans-serif;font-size:.52rem;padding:2px 7px;border-radius:2px;letter-spacing:.05em}
+.block-del-btn{margin-left:auto;color:var(--dim);cursor:pointer;font-size:.75rem}.block-del-btn:hover{color:var(--red)}
+.add-block-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+
+/* HISTORY FULL SCREEN */
+#historyScreen.active{display:block}
+.h-inner{padding:18px;max-width:920px;margin:0 auto}
+.h-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px}
+.h-ttl{font-family:'Orbitron',sans-serif;font-size:.95rem;color:var(--accent);letter-spacing:.13em}
+.h-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+
+/* FOLDER SYSTEM */
+.folder-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.folder-tag{font-family:'Orbitron',sans-serif;font-size:.53rem;padding:4px 10px;border-radius:20px;cursor:pointer;border:1px solid var(--border);color:var(--dim2);transition:all .2s;background:var(--panel)}
+.folder-tag:hover{border-color:var(--accent);color:var(--accent)}
+.folder-tag.active{background:var(--accent);color:#000;border-color:var(--accent)}
+
+.h-card{background:var(--panel);border:1px solid var(--border);border-radius:4px;padding:15px;cursor:pointer;transition:all .2s;position:relative}
+.h-card:hover{border-color:var(--accent);box-shadow:0 0 16px rgba(0,229,255,.05)}
+.h-card-top{position:absolute;top:0;left:0;right:0;height:2px;border-radius:4px 4px 0 0}
+.h-icon{font-size:1.5rem;margin-bottom:7px}
+.h-card-title{font-family:'Orbitron',sans-serif;font-size:.68rem;color:var(--text);letter-spacing:.07em;margin-bottom:3px;line-height:1.4}
+.h-card-sub{font-size:.68rem;color:var(--dim2);margin-bottom:7px;line-height:1.4}
+.h-meta{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.h-date{font-size:.6rem;color:var(--dim)}
+.h-steps{font-size:.58rem;color:var(--accent);font-family:'Orbitron',sans-serif}
+.h-actions{position:absolute;top:9px;right:9px;display:flex;gap:5px;opacity:0;transition:opacity .2s}
+.h-card:hover .h-actions{opacity:1}
+.h-tag{font-size:.56rem;color:var(--dim);margin-top:4px;font-style:italic}
+.h-ver{font-size:.56rem;color:var(--dim2)}
+
+.h-empty{text-align:center;padding:50px 20px;color:var(--dim);grid-column:1/-1}
+.h-empty-icon{font-size:2.2rem;margin-bottom:10px;opacity:.4}
+.h-empty p{font-size:.78rem;line-height:1.7}
+
+/* MODALS */
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:500;align-items:center;justify-content:center;padding:20px}
+.ov.open{display:flex}
+.modal{background:var(--panel);border:1px solid var(--border2);border-radius:6px;padding:20px;max-width:460px;width:100%;position:relative;max-height:90vh;overflow-y:auto}
+.m-top{position:absolute;top:0;left:0;right:0;height:2px;border-radius:6px 6px 0 0}
+.m-ttl{font-family:'Orbitron',sans-serif;font-size:.76rem;letter-spacing:.12em;margin-bottom:10px}
+.m-body{font-size:.79rem;color:var(--dim2);line-height:1.7;margin-bottom:14px}
+.m-inp{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:var(--font-body);font-size:.8rem;padding:8px 10px;border-radius:3px;outline:none;margin-bottom:10px}
+.m-inp:focus{border-color:var(--yellow)}
+.m-btns{display:flex;gap:7px;flex-wrap:wrap}
+.badge{font-family:'Orbitron',sans-serif;font-size:.5rem;padding:3px 7px;border-radius:2px;letter-spacing:.07em;border:1px solid rgba(255,214,0,.3);color:var(--yellow);background:rgba(255,214,0,.08)}
+
+/* SETTINGS PANEL */
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.setting-group{background:var(--bg);border:1px solid var(--border);border-radius:3px;padding:12px}
+.setting-lbl{font-family:'Orbitron',sans-serif;font-size:.55rem;color:var(--accent);letter-spacing:.1em;margin-bottom:8px}
+.color-swatches{display:flex;gap:5px;flex-wrap:wrap}
+.csw{width:22px;height:22px;border-radius:3px;cursor:pointer;border:2px solid transparent;transition:all .15s}
+.csw:hover{transform:scale(1.15)}
+.csw.sel{border-color:#fff;box-shadow:0 0 6px rgba(255,255,255,.4)}
+.font-opts{display:flex;flex-direction:column;gap:4px}
+.font-opt{background:transparent;border:1px solid var(--border);color:var(--dim2);font-size:.7rem;padding:5px 8px;border-radius:2px;cursor:pointer;transition:all .2s;text-align:left}
+.font-opt.sel{border-color:var(--accent);color:var(--accent);background:rgba(0,229,255,.06)}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:.75rem}
+.toggle-row:last-child{border-bottom:none}
+.toggle{position:relative;width:36px;height:20px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0;position:absolute}
+.toggle-slider{position:absolute;inset:0;background:var(--border);border-radius:20px;cursor:pointer;transition:.2s}
+.toggle-slider::before{content:'';position:absolute;height:14px;width:14px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.2s}
+.toggle input:checked+.toggle-slider{background:var(--accent)}
+.toggle input:checked+.toggle-slider::before{transform:translateX(16px)}
+
+/* EXPORT OPTIONS */
+.exp-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.exp-opt{background:var(--bg);border:1px solid var(--border2);border-radius:4px;padding:12px 8px;text-align:center;cursor:pointer;transition:all .2s}
+.exp-opt:hover{border-color:var(--green);background:rgba(0,255,136,.04)}
+.exp-icon{font-size:1.5rem;margin-bottom:5px}
+.exp-lbl{font-family:'Orbitron',sans-serif;font-size:.6rem;color:var(--green);letter-spacing:.09em;margin-bottom:3px}
+.exp-desc{font-size:.6rem;color:var(--dim2);line-height:1.4}
+
+/* SHARE */
+.share-url-box{background:var(--bg);border:1px solid var(--border);border-radius:3px;padding:10px;font-size:.75rem;color:var(--accent);word-break:break-all;margin:10px 0;cursor:pointer;transition:background .2s}
+.share-url-box:hover{background:rgba(0,229,255,.06)}
+
+/* VERSION HISTORY */
+.ver-item{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:.75rem}
+.ver-item:last-child{border-bottom:none}
+.ver-label{color:var(--dim2)}
+.ver-date{font-size:.65rem;color:var(--dim);margin-top:2px}
+
+/* BADGE colors */
+.badge-edit{background:rgba(255,214,0,.08);border-color:rgba(255,214,0,.3);color:var(--yellow)}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="logo" onclick="goHome()"><div class="dot"></div>GUIDE BUILDER</div>
+  <div class="hdr-r" id="hdrR">
+    <span class="badge" id="ownerBadge" style="display:none">⚙ OWNER</span>
+  </div>
+</header>
+
+<!-- HOME -->
+<div class="screen active" id="homeScreen">
+  <div class="hero">
+    <div class="eyebrow">AI-POWERED // TACTICAL DOCUMENTATION</div>
+    <h1 class="hero-title">DESCRIBE IT.<br>WE BUILD IT.</h1>
+    <p class="hero-sub">Describe your project in plain English. Attach photos or docs. Get a complete step-by-step guide instantly.</p>
+  </div>
+
+  <div class="card">
+    <div id="keySection" style="display:none">
+      <div class="lbl">// ANTHROPIC API KEY</div>
+      <div class="key-row">
+        <input type="password" id="keyInp" placeholder="sk-ant-api03-..." autocomplete="off" spellcheck="false">
+        <button class="btn btn-gh btn-sm" onclick="saveKey()">SAVE</button>
+        <button class="btn btn-d btn-sm" onclick="clearKey()">✕</button>
+      </div>
+      <div id="keySaved">✓ Key saved in your browser</div>
+      <div class="key-hint" style="margin-bottom:0">Stored locally — visitors never see it. <a href="https://console.anthropic.com" target="_blank">Get a key →</a></div>
+    </div>
+
+    <div class="lbl" style="margin-top:14px">// DESCRIBE YOUR PROJECT</div>
+    <textarea id="promptInp" maxlength="2000" placeholder="Describe your project in plain English. e.g. 'Upgrade the battery on my 2000w e-trike' or 'Replace front brake pads on a 2021 Camry'"></textarea>
+
+    <div class="att-wrap">
+      <div class="lbl" style="margin-top:12px">// ATTACHMENTS <span style="color:var(--dim);font-weight:normal;letter-spacing:0;font-size:.65rem">(optional)</span></div>
+      <div class="drop" id="dropZone">
+        <input type="file" id="fileInp" multiple accept="image/*,.pdf,.txt,.md,.csv" onchange="handleFiles(this.files)">
+        <div class="drop-hint">📎 Drop files here or <b>click to browse</b> · Images, PDFs, text · max 5 files · 5MB each</div>
+      </div>
+      <div class="chips" id="chipList"></div>
+    </div>
+
+    <div class="pf">
+      <span class="cc" id="cc">0 / 2000 · Ctrl+Enter to generate</span>
+      <button class="btn btn-a" onclick="generate()">⚡ GENERATE GUIDE</button>
+    </div>
+    <div id="errBox" class="err" style="display:none"></div>
+
+    <div class="pill-row" id="pillRow">
+      <span class="pill-lbl">TRY:</span>
+      <div class="pill" onclick="fill('ebike')">E-Bike Battery</div>
+      <div class="pill" onclick="fill('brakes')">Brake Pads</div>
+      <div class="pill" onclick="fill('pi')">Raspberry Pi</div>
+      <div class="pill" onclick="fill('solar')">Solar Wiring</div>
+      <div class="pill" onclick="fill('tires')">Tire Rotation</div>
+    </div>
+  </div>
+
+  <!-- RECENT GUIDES STRIP -->
+  <div id="homeHist" style="width:100%;max-width:700px;margin-top:18px;display:none">
+    <div class="home-hist-hdr">
+      <div class="home-hist-title">// RECENT GUIDES</div>
+      <button class="btn btn-gh btn-sm" onclick="showHistory()">VIEW ALL →</button>
+    </div>
+    <div class="home-hist-grid" id="homeHistGrid"></div>
+  </div>
+</div>
+
+<!-- GENERATING -->
+<div class="screen" id="genScreen">
+  <div class="gen-orb">⚡</div>
+  <div class="gen-ttl">BUILDING YOUR GUIDE</div>
+  <div class="gen-st" id="genSt">Analyzing your description...</div>
+  <div class="bar-wrap"><div class="bar" id="genBar"></div></div>
+</div>
+
+<!-- GUIDE -->
+<div class="screen" id="guideScreen">
+  <div class="g-inner">
+    <div class="g-title" id="gTitle"></div>
+    <div class="g-sub" id="gSub"></div>
+    <div class="pw"><div class="pb" id="pb"></div></div>
+
+    <!-- EDIT BAR -->
+    <div class="edit-bar" id="editBar">
+      <span class="edit-bar-msg">✏ EDIT MODE — click any field to modify</span>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-y btn-sm" onclick="saveVersion()">💾 SAVE VERSION</button>
+        <button class="btn btn-g btn-sm" onclick="commitEdit()">✓ DONE EDITING</button>
+        <button class="btn btn-gh btn-sm" onclick="cancelEdit()">✕ CANCEL</button>
+      </div>
+    </div>
+
+    <div class="snav" id="snav"></div>
+    <div id="stepsCont"></div>
+    <div class="nr" id="nr"></div>
+  </div>
+</div>
+
+<!-- HISTORY -->
+<div class="screen" id="historyScreen">
+  <div class="h-inner">
+    <div class="h-hdr">
+      <div class="h-ttl">📋 GUIDE HISTORY</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn btn-gh btn-sm" onclick="promptNewFolder()">+ FOLDER</button>
+        <button class="btn btn-d btn-sm" onclick="clearHistory()">CLEAR ALL</button>
+        <button class="btn btn-gh btn-sm" onclick="goHome()">← BACK</button>
+      </div>
+    </div>
+    <div class="folder-bar" id="folderBar"></div>
+    <div class="h-grid" id="histGrid"></div>
+  </div>
+</div>
+
+<!-- ── MODALS ─────────────────────────────────────────────────────────────── -->
+
+<!-- EXPORT -->
+<div class="ov" id="exportMod">
+  <div class="modal" style="max-width:480px">
+    <div class="m-top" style="background:linear-gradient(90deg,transparent,var(--green),transparent)"></div>
+    <div class="m-ttl" style="color:var(--green)">↓ EXPORT GUIDE</div>
+    <div class="exp-grid">
+      <div class="exp-opt" onclick="doExportHTML()"><div class="exp-icon">📄</div><div class="exp-lbl">HTML</div><div class="exp-desc">Interactive, offline, shareable</div></div>
+      <div class="exp-opt" onclick="doExportPDF()"><div class="exp-icon">📋</div><div class="exp-lbl">PDF</div><div class="exp-desc">All steps, print-ready</div></div>
+      <div class="exp-opt" onclick="doExportImage()"><div class="exp-icon">🖼</div><div class="exp-lbl">IMAGE</div><div class="exp-desc">Current step as PNG</div></div>
+    </div>
+    <div id="expStatus" style="font-size:.7rem;color:var(--dim2);min-height:1.2em;text-align:center;margin-bottom:10px"></div>
+    <div class="m-btns" style="justify-content:flex-end"><button class="btn btn-gh" onclick="closeOv('exportMod')">CANCEL</button></div>
+  </div>
+</div>
+
+<!-- SHARE -->
+<div class="ov" id="shareMod">
+  <div class="modal">
+    <div class="m-top" style="background:linear-gradient(90deg,transparent,var(--accent),transparent)"></div>
+    <div class="m-ttl" style="color:var(--accent)">🔗 SHARE GUIDE</div>
+    <div class="m-body">Generate a public link. Anyone with the link can view this guide interactively — no login required.</div>
+    <div id="shareContent">
+      <button class="btn btn-a" onclick="doShare()" id="shareBtn">⚡ GENERATE LINK</button>
+    </div>
+    <div class="m-btns" style="margin-top:12px;justify-content:flex-end"><button class="btn btn-gh" onclick="closeOv('shareMod')">CLOSE</button></div>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div class="ov" id="settingsMod">
+  <div class="modal" style="max-width:520px">
+    <div class="m-top" style="background:linear-gradient(90deg,transparent,var(--yellow),transparent)"></div>
+    <div class="m-ttl" style="color:var(--yellow)">⚙ BRANDING & SETTINGS</div>
+
+    <div class="settings-grid">
+      <div class="setting-group" style="grid-column:1/-1">
+        <div class="setting-lbl">APP THEME</div>
+        <div style="display:flex;gap:0">
+          <button class="btn btn-gh" id="themeLight" onclick="setTheme('light')" style="border-radius:3px 0 0 3px;flex:1">☀ LIGHT</button>
+          <button class="btn btn-gh" id="themeDark" onclick="setTheme('dark')" style="border-radius:0 3px 3px 0;flex:1">🌙 DARK</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-lbl">ACCENT COLOR</div>
+        <div class="color-swatches" id="accentSwatches"></div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-lbl">FONT STYLE</div>
+        <div class="font-opts" id="fontOpts"></div>
+      </div>
+
+      <div class="setting-group" style="grid-column:1/-1">
+        <div class="setting-lbl">BRANDING</div>
+        <div style="margin-bottom:7px">
+          <div style="font-size:.68rem;color:var(--dim2);margin-bottom:4px">Logo text / company name</div>
+          <input class="m-inp" id="brandName" placeholder="GUIDE BUILDER" style="margin-bottom:0" oninput="saveBranding()">
+        </div>
+        <div>
+          <div style="font-size:.68rem;color:var(--dim2);margin-bottom:4px">Tagline shown on exports</div>
+          <input class="m-inp" id="brandTagline" placeholder="AI-POWERED DOCUMENTATION" style="margin-bottom:0" oninput="saveBranding()">
+        </div>
+      </div>
+    </div>
+
+    <div class="m-btns" style="justify-content:flex-end"><button class="btn btn-a" onclick="closeOv('settingsMod')">DONE</button></div>
+  </div>
+</div>
+
+<!-- FOLDER ASSIGN -->
+<div class="ov" id="folderMod">
+  <div class="modal" style="max-width:360px">
+    <div class="m-top" style="background:linear-gradient(90deg,transparent,var(--orange),transparent)"></div>
+    <div class="m-ttl" style="color:var(--orange)">📁 ASSIGN TO FOLDER</div>
+    <div id="folderList" style="display:flex;flex-direction:column;gap:5px;margin-bottom:12px"></div>
+    <input class="m-inp" id="newFolderInp" placeholder="Or type new folder name...">
+    <div class="m-btns">
+      <button class="btn btn-a btn-sm" onclick="assignFolder()">ASSIGN</button>
+      <button class="btn btn-gh btn-sm" onclick="closeOv('folderMod')">CANCEL</button>
+    </div>
+  </div>
+</div>
+
+<!-- VERSION HISTORY -->
+<div class="ov" id="versionMod">
+  <div class="modal" style="max-width:400px">
+    <div class="m-top" style="background:linear-gradient(90deg,transparent,var(--dim2),transparent)"></div>
+    <div class="m-ttl" style="color:var(--text)">🕐 VERSION HISTORY</div>
+    <div class="m-body" style="margin-bottom:10px">Previous saved versions of this guide. Click to restore.</div>
+    <div id="verList" style="max-height:280px;overflow-y:auto"></div>
+    <div class="m-btns" style="margin-top:12px;justify-content:flex-end"><button class="btn btn-gh" onclick="closeOv('versionMod')">CLOSE</button></div>
+  </div>
+</div>
+
+<!-- SETUP -->
+<div class="ov" id="setupMod">
+  <div class="modal" style="max-width:380px">
+    <div class="m-top" style="background:linear-gradient(90deg,transparent,var(--yellow),transparent)"></div>
+    <div class="m-ttl" style="color:var(--yellow)">⚙ OWNER SETUP</div>
+    <div class="m-body">Enter your Anthropic API key. Saved in your browser only — visitors never see it.</div>
+    <input type="password" class="m-inp" id="setupInp" placeholder="sk-ant-api03-..." autocomplete="off">
+    <div class="m-btns">
+      <button class="btn btn-a" onclick="confirmSetup()">SAVE & CONTINUE</button>
+      <button class="btn btn-gh" onclick="closeOv('setupMod')">SKIP</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── CONSTANTS ──────────────────────────────────────────────────────────────
+const LS_KEY      = 'gb_key';
+const LS_OWNER    = 'gb_owner';
+const LS_HISTORY  = 'gb_history';
+const LS_CURRENT  = 'gb_current';
+const LS_FOLDERS  = 'gb_folders';
+const LS_BRAND    = 'gb_brand';
+const LS_SETTINGS = 'gb_settings';
+const MAX_FILES   = 5;
+const MAX_SIZE    = 5 * 1024 * 1024;
+const MAX_HIST    = 50;
+
+const EXAMPLES = {
+  ebike:  "Upgrade my 48V electric bike from 15Ah SLA to 48V 20Ah lithium pack. Currently 4x 12V 15Ah in series. Also upgrade controller from 25A to 40A.",
+  brakes: "Replace front brake pads on a 2021 Toyota Camry. Have floor jack, stands, socket set. Need safety steps, torque specs, pad bedding procedure.",
+  pi:     "Set up Raspberry Pi 4 (4GB) as home Plex media server from fresh Raspberry Pi OS. Auto-start on boot, USB hard drive, accessible on home network.",
+  solar:  "Wire 2x 200W 12V solar panels to 12V 100Ah lithium battery via MPPT controller plus 1000W inverter. Wire gauges, fuse placement, safe connections.",
+  tires:  "Tire rotation for 2020 Ford F-150 4x4 with full-size spare. Rotation pattern, lug nut torque specs, scissor jack safety, inspection checklist."
+};
+
+const SYSTEM = `You are an expert technical writer. Generate a complete step-by-step guide as a single valid JSON object.
+RULES: Output ONLY raw JSON. No markdown, no fences, no text before or after. Start with { end with }
+JSON: {"title":"CAPS TITLE","subtitle":"subtitle","icon":"emoji","accentColor":"#00e5ff","steps":[{"title":"STEP","blocks":[{"type":"text","content":"p"},{"type":"warn","content":"w"},{"type":"info","content":"i"},{"type":"good","content":"g"},{"type":"checklist","content":"a\nb\nc"},{"type":"table","content":"H1|H2\nV1|V2"}]}]}
+accentColor: #00e5ff=tech, #ff6b00=mechanical, #00ff88=general, #ffd600=caution, #b060ff=software
+4-7 steps. Step 1=tools. Last=test/verify. Checklists 4-8 items. Warn blocks for risks. At least one table. Pull specific specs.`;
+
+const BLOCK_TYPES = ['text','warn','info','good','checklist','table'];
+const BLOCK_COLORS = {text:'#4a6a8a',warn:'#ff3b3b',info:'#00e5ff',good:'#00ff88',checklist:'#ffd600',table:'#b060ff'};
+const ACCENT_COLORS = ['#00e5ff','#ff6b00','#00ff88','#ffd600','#b060ff','#ff3b3b','#ff60b0','#60d0ff','#a0ff60','#ff9900'];
+const FONTS = [
+  {id:'mono', label:'Share Tech Mono', css:"'Share Tech Mono',monospace"},
+  {id:'inter', label:'Inter (Clean)', css:"'Inter',sans-serif"},
+  {id:'rmono', label:'Roboto Mono', css:"'Roboto Mono',monospace"},
+];
+
+// ── STATE ──────────────────────────────────────────────────────────────────
+let guide=null, curStep=0, accent='#00e5ff', checks={}, files=[], ownerMode=false;
+let editMode=false, editSnapshot=null, folderTarget=null;
+let activeFolder='all';
+
+// ── SETTINGS ───────────────────────────────────────────────────────────────
+function getSettings(){ try{ return JSON.parse(localStorage.getItem(LS_SETTINGS)||'{}'); }catch{ return {}; } }
+function saveSettings(patch){ localStorage.setItem(LS_SETTINGS, JSON.stringify({...getSettings(),...patch})); }
+function getBrand(){ try{ return JSON.parse(localStorage.getItem(LS_BRAND)||'{}'); }catch{ return {}; } }
+
+function applySettings(){
+  const s = getSettings();
+  if (s.theme==='light') document.body.classList.add('light'); else document.body.classList.remove('light');
+  if (s.accentColor) document.documentElement.style.setProperty('--accent', s.accentColor);
+  if (s.font) {
+    const f = FONTS.find(x=>x.id===s.font);
+    if (f) { document.documentElement.style.setProperty('--font-ui', f.css); document.documentElement.style.setProperty('--font-body', f.css); }
+  }
+}
+
+function setTheme(t){
+  saveSettings({theme:t});
+  applySettings();
+  document.getElementById('themeLight').style.background = t==='light' ? 'var(--accent)' : '';
+  document.getElementById('themeLight').style.color = t==='light' ? '#000' : '';
+  document.getElementById('themeDark').style.background = t==='dark' ? 'var(--accent)' : '';
+  document.getElementById('themeDark').style.color = t==='dark' ? '#000' : '';
+}
+
+function buildSettingsUI(){
+  const s = getSettings();
+  // accent swatches
+  document.getElementById('accentSwatches').innerHTML = ACCENT_COLORS.map(c=>
+    `<div class="csw${s.accentColor===c?' sel':''}" style="background:${c}" onclick="pickAccent('${c}')" title="${c}"></div>`).join('');
+  // fonts
+  document.getElementById('fontOpts').innerHTML = FONTS.map(f=>
+    `<button class="font-opt${s.font===f.id?' sel':''}" style="font-family:${f.css}" onclick="pickFont('${f.id}')">${f.label}</button>`).join('');
+  // theme buttons
+  const t = s.theme||'dark';
+  document.getElementById('themeLight').style.background = t==='light'?'var(--accent)':'';
+  document.getElementById('themeLight').style.color = t==='light'?'#000':'';
+  document.getElementById('themeDark').style.background = t==='dark'?'var(--accent)':'';
+  document.getElementById('themeDark').style.color = t==='dark'?'#000':'';
+  // branding
+  const b = getBrand();
+  document.getElementById('brandName').value = b.name||'';
+  document.getElementById('brandTagline').value = b.tagline||'';
+}
+
+function pickAccent(c){
+  saveSettings({accentColor:c});
+  applySettings();
+  buildSettingsUI();
+  if (guide) { accent = c; renderGuide(guide, true); }
+}
+
+function pickFont(id){
+  saveSettings({font:id});
+  applySettings();
+  buildSettingsUI();
+}
+
+function saveBranding(){
+  localStorage.setItem(LS_BRAND, JSON.stringify({
+    name: document.getElementById('brandName').value,
+    tagline: document.getElementById('brandTagline').value
+  }));
+}
+
+// ── INIT ───────────────────────────────────────────────────────────────────
+(function(){
+  applySettings();
+  const p = new URLSearchParams(location.search);
+  ownerMode = p.get('owner')==='1' || p.get('setup')==='1' || localStorage.getItem(LS_OWNER)==='1';
+  if (ownerMode){
+    localStorage.setItem(LS_OWNER,'1');
+    document.getElementById('ownerBadge').style.display='inline-block';
+    document.getElementById('keySection').style.display='block';
+    const k=localStorage.getItem(LS_KEY);
+    if(k){document.getElementById('keyInp').value=k;document.getElementById('keySaved').classList.add('show');}
+    else if(p.get('setup')==='1') openOv('setupMod');
+  }
+  // Shared guide view — /share/:id
+  if (location.pathname.startsWith('/share/')) {
+    const id = location.pathname.split('/share/')[1];
+    loadSharedGuide(id);
+    return;
+  }
+  // Restore last-viewed guide on refresh
+  const cur = localStorage.getItem(LS_CURRENT);
+  if (cur){
+    const entry = getHistory().find(x=>String(x.id)===String(cur));
+    if (entry){ guide=entry; checks={}; renderGuide(entry); loadSuggestions(); return; }
+    else localStorage.removeItem(LS_CURRENT);
+  }
+  renderHomeHistory();
+  setHdr('home');
+  loadSuggestions();
+})();
+
+async function loadSharedGuide(id){
+  try {
+    const r = await fetch(`/api/share/${id}`);
+    const d = await r.json();
+    if (!r.ok || !d.guide) { document.body.innerHTML=`<div style="padding:40px;text-align:center;font-family:monospace;color:#ff8888">Guide not found or expired.<br><a href="/" style="color:#00e5ff">← Build your own</a></div>`; return; }
+    guide = d.guide; checks = {};
+    renderGuide(d.guide);
+    setHdr('guide-shared');
+  } catch(e) { document.body.innerHTML=`<div style="padding:40px;text-align:center;font-family:monospace;color:#ff8888">Failed to load guide: ${e.message}</div>`; }
+}
+
+// ── KEY ────────────────────────────────────────────────────────────────────
+function saveKey(){const v=document.getElementById('keyInp').value.trim();if(!v)return;localStorage.setItem(LS_KEY,v);document.getElementById('keySaved').classList.add('show');}
+function clearKey(){localStorage.removeItem(LS_KEY);document.getElementById('keyInp').value='';document.getElementById('keySaved').classList.remove('show');}
+function confirmSetup(){const v=document.getElementById('setupInp').value.trim();if(v){localStorage.setItem(LS_KEY,v);document.getElementById('keyInp').value=v;document.getElementById('keySaved').classList.add('show');}closeOv('setupMod');}
+function getKey(){return ownerMode?(localStorage.getItem(LS_KEY)||document.getElementById('keyInp').value.trim()):'__server__';}
+
+// ── HISTORY ────────────────────────────────────────────────────────────────
+function getHistory(){try{return JSON.parse(localStorage.getItem(LS_HISTORY)||'[]');}catch{return[];}}
+function getFolders(){try{return JSON.parse(localStorage.getItem(LS_FOLDERS)||'[]');}catch{return[];}}
+function saveFolders(f){localStorage.setItem(LS_FOLDERS,JSON.stringify(f));}
+
+function saveToHistory(g, prompt){
+  const hist=getHistory();
+  const entry={id:Date.now(),prompt,title:g.title,subtitle:g.subtitle,icon:g.icon,accentColor:g.accentColor,steps:g.steps,
+    date:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),folder:null,versions:[]};
+  hist.unshift(entry);
+  if(hist.length>MAX_HIST) hist.length=MAX_HIST;
+  localStorage.setItem(LS_HISTORY,JSON.stringify(hist));
+  localStorage.setItem(LS_CURRENT,String(entry.id));
+  return entry.id;
+}
+
+function updateInHistory(id, patch){
+  const hist=getHistory();
+  const idx=hist.findIndex(x=>x.id===id);
+  if(idx===-1) return;
+  Object.assign(hist[idx],patch);
+  localStorage.setItem(LS_HISTORY,JSON.stringify(hist));
+}
+
+function deleteHistEntry(id,e){
+  e.stopPropagation();
+  const h=getHistory().filter(x=>x.id!==id);
+  localStorage.setItem(LS_HISTORY,JSON.stringify(h));
+  renderHistory(); renderHomeHistory();
+}
+
+function clearHistory(){if(!confirm('Delete all guide history?'))return;localStorage.removeItem(LS_HISTORY);localStorage.removeItem(LS_CURRENT);renderHistory();renderHomeHistory();}
+
+function renderHomeHistory(){
+  const hist=getHistory(), wrap=document.getElementById('homeHist'), grid=document.getElementById('homeHistGrid');
+  if(!wrap||!grid) return;
+  if(!hist.length){wrap.style.display='none';return;}
+  wrap.style.display='block';
+  grid.innerHTML=hist.slice(0,4).map(e=>`
+    <div class="hmc" onclick="loadFromHistory(${e.id})">
+      <div class="hmc-top" style="background:linear-gradient(90deg,transparent,${e.accentColor||'#00e5ff'},transparent)"></div>
+      <span class="hmc-del" onclick="deleteHistEntry(${e.id},event)">✕</span>
+      <div class="hmc-icon">${e.icon||'⚡'}</div>
+      <div class="hmc-title">${esc(e.title)}</div>
+      <div class="hmc-meta"><span class="hmc-date">${e.date}</span><span class="hmc-steps">${e.steps.length} STEPS</span></div>
+    </div>`).join('');
+}
+
+function showHistory(){
+  activeFolder='all';
+  renderHistory();
+  show('historyScreen');
+  setHdr('history');
+}
+
+function renderFolderBar(){
+  const folders=getFolders();
+  const bar=document.getElementById('folderBar');
+  bar.innerHTML=`<div class="folder-tag${activeFolder==='all'?' active':''}" onclick="filterFolder('all')">ALL</div>`+
+    folders.map(f=>`<div class="folder-tag${activeFolder===f?' active':''}" onclick="filterFolder('${esc(f)}')">${esc(f)}</div>`).join('')+
+    `<div class="folder-tag${activeFolder==='none'?' active':''}" onclick="filterFolder('none')">UNFILED</div>`;
+}
+
+function filterFolder(f){activeFolder=f;renderHistory();}
+
+function renderHistory(){
+  renderFolderBar();
+  let hist=getHistory();
+  if(activeFolder==='none') hist=hist.filter(e=>!e.folder);
+  else if(activeFolder!=='all') hist=hist.filter(e=>e.folder===activeFolder);
+  const grid=document.getElementById('histGrid');
+  if(!hist.length){
+    grid.innerHTML=`<div class="h-empty"><div class="h-empty-icon">📭</div><p>No guides${activeFolder!=='all'?' in this folder':' yet'}.<br>${activeFolder!=='all'?'<span style="cursor:pointer;color:var(--accent)" onclick="filterFolder(\'all\')">← Show all</span>':'Generate your first guide to see it here.'}</p></div>`;
+    return;
+  }
+  grid.innerHTML=hist.map(e=>`
+    <div class="h-card" onclick="loadFromHistory(${e.id})">
+      <div class="h-card-top" style="background:linear-gradient(90deg,transparent,${e.accentColor||'#00e5ff'},transparent)"></div>
+      <div class="h-actions" onclick="event.stopPropagation()">
+        <span title="Assign folder" onclick="openFolderMod(${e.id})" style="cursor:pointer;font-size:.8rem">📁</span>
+        <span title="Version history" onclick="openVersionMod(${e.id})" style="cursor:pointer;font-size:.8rem">🕐</span>
+        <span title="Delete" onclick="deleteHistEntry(${e.id},event)" style="cursor:pointer;font-size:.8rem;color:var(--dim)">✕</span>
+      </div>
+      <div class="h-icon">${e.icon||'⚡'}</div>
+      <div class="h-card-title">${esc(e.title)}</div>
+      <div class="h-card-sub">${esc(e.subtitle||'')}</div>
+      ${e.folder?`<div class="h-tag">📁 ${esc(e.folder)}</div>`:''}
+      <div class="h-meta">
+        <span class="h-date">${e.date}</span>
+        <div style="display:flex;align-items:center;gap:6px">
+          ${e.versions&&e.versions.length?`<span class="h-ver">v${e.versions.length+1}</span>`:''}
+          <span class="h-steps">${e.steps.length} STEPS</span>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function loadFromHistory(id){
+  const entry=getHistory().find(x=>x.id===id);
+  if(!entry) return;
+  guide=entry; checks={}; editMode=false;
+  localStorage.setItem(LS_CURRENT,String(entry.id));
+  renderGuide(entry);
+}
+
+// ── FOLDERS ────────────────────────────────────────────────────────────────
+let folderTargetId=null;
+function openFolderMod(id){
+  folderTargetId=id;
+  const folders=getFolders();
+  const entry=getHistory().find(x=>x.id===id);
+  document.getElementById('folderList').innerHTML=folders.map(f=>`
+    <div class="folder-tag${entry&&entry.folder===f?' active':''}" onclick="quickAssignFolder('${esc(f)}')" style="text-align:left">${esc(f)}</div>`).join('');
+  document.getElementById('newFolderInp').value='';
+  openOv('folderMod');
+}
+
+function quickAssignFolder(f){
+  updateInHistory(folderTargetId,{folder:f});
+  closeOv('folderMod'); renderHistory(); renderHomeHistory();
+  if(guide&&guide.id===folderTargetId) guide.folder=f;
+}
+
+function assignFolder(){
+  const val=document.getElementById('newFolderInp').value.trim();
+  if(!val) return;
+  const folders=getFolders();
+  if(!folders.includes(val)){folders.push(val);saveFolders(folders);}
+  quickAssignFolder(val);
+}
+
+function promptNewFolder(){
+  const name=prompt('New folder name:');
+  if(!name||!name.trim()) return;
+  const folders=getFolders();
+  if(!folders.includes(name.trim())){folders.push(name.trim());saveFolders(folders);}
+  renderHistory();
+}
+
+// ── VERSION HISTORY ────────────────────────────────────────────────────────
+let versionTargetId=null;
+
+function saveVersion(){
+  if(!guide||!guide.id) return;
+  const hist=getHistory();
+  const idx=hist.findIndex(x=>x.id===guide.id);
+  if(idx===-1) return;
+  const snapshot={steps:JSON.parse(JSON.stringify(guide.steps)),title:guide.title,subtitle:guide.subtitle,savedAt:Date.now(),
+    label:new Date().toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})};
+  if(!hist[idx].versions) hist[idx].versions=[];
+  hist[idx].versions.unshift(snapshot);
+  if(hist[idx].versions.length>10) hist[idx].versions.length=10;
+  localStorage.setItem(LS_HISTORY,JSON.stringify(hist));
+  showToast('Version saved ✓');
+}
+
+function openVersionMod(id){
+  versionTargetId=id;
+  const entry=getHistory().find(x=>x.id===id);
+  const list=document.getElementById('verList');
+  if(!entry||!entry.versions||!entry.versions.length){
+    list.innerHTML=`<div style="color:var(--dim);font-size:.75rem;padding:10px 0">No saved versions yet. Use "💾 SAVE VERSION" while editing.</div>`;
+  } else {
+    list.innerHTML=`<div class="ver-item" style="font-weight:bold"><span class="ver-label">Current (latest)</span><span></span></div>`+
+      entry.versions.map((v,i)=>`
+        <div class="ver-item">
+          <div><div class="ver-label">Version ${entry.versions.length-i}</div><div class="ver-date">${v.label}</div></div>
+          <button class="btn btn-gh btn-sm" onclick="restoreVersion(${id},${i})">RESTORE</button>
+        </div>`).join('');
+  }
+  openOv('versionMod');
+}
+
+function restoreVersion(id,vIdx){
+  if(!confirm('Restore this version? Current state will be saved as a new version first.')) return;
+  const hist=getHistory();
+  const idx=hist.findIndex(x=>x.id===id);
+  if(idx===-1) return;
+  // Save current as version first
+  if(!hist[idx].versions) hist[idx].versions=[];
+  const cur={steps:JSON.parse(JSON.stringify(hist[idx].steps)),title:hist[idx].title,subtitle:hist[idx].subtitle,
+    savedAt:Date.now(),label:'Before restore — '+new Date().toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})};
+  hist[idx].versions.unshift(cur);
+  // Apply version
+  const v=hist[idx].versions[vIdx+1]; // +1 because we just prepended
+  hist[idx].steps=[...v.steps]; hist[idx].title=v.title; hist[idx].subtitle=v.subtitle;
+  localStorage.setItem(LS_HISTORY,JSON.stringify(hist));
+  guide=hist[idx]; checks={}; editMode=false;
+  closeOv('versionMod'); renderGuide(guide);
+  showToast('Version restored ✓');
+}
+
+// ── SUGGESTIONS ────────────────────────────────────────────────────────────
+async function loadSuggestions(){
+  const hist=getHistory();
+  if(hist.length<2) return;
+  const topics=hist.slice(0,8).map(e=>e.title.toLowerCase().replace(/guide|how to|step|complete|full|basic/gi,'').trim()).filter(Boolean);
+  const key=getKey();
+  if(!key||key==='__server__'){
+    try{const r=await fetch('/api/suggest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topics})});
+      if(!r.ok) return; const d=await r.json(); if(d.suggestions) renderSuggestions(d.suggestions);}catch(e){}
+    return;
+  }
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-haiku-4-5',max_tokens:120,messages:[{role:'user',content:`Past guides: ${topics.join(', ')}. Suggest 5 different related guide ideas. Reply ONLY with JSON array of 5 short strings max 5 words.`}]})});
+    if(!r.ok) return;
+    const d=await r.json(); let txt=(d.content?.[0]?.text||'').trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```\s*$/,'').trim();
+    const a=txt.indexOf('['),b=txt.lastIndexOf(']');
+    if(a===-1||b===-1) return;
+    const s=JSON.parse(txt.slice(a,b+1));
+    if(Array.isArray(s)) renderSuggestions(s);
+  }catch(e){}
+}
+
+function renderSuggestions(s){
+  const row=document.getElementById('pillRow');
+  if(!row) return;
+  const extra=s.slice(0,5).map(x=>`<div class="pill suggest" onclick="fillText('${esc(x)}')" title="AI suggestion">💡 ${esc(x)}</div>`).join('');
+  row.innerHTML+=extra;
+}
+
+function fillText(t){document.getElementById('promptInp').value=t;updateCC();document.getElementById('promptInp').focus();}
+
+// ── FILES ──────────────────────────────────────────────────────────────────
+const dz=document.getElementById('dropZone');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over');});
+dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');handleFiles(e.dataTransfer.files);});
+
+function handleFiles(list){
+  for(const f of list){
+    if(files.length>=MAX_FILES){showErr('Max 5 files.');break;}
+    if(f.size>MAX_SIZE){showErr(`"${f.name}" over 5MB.`);continue;}
+    if(files.find(x=>x.name===f.name)) continue;
+    const rd=new FileReader(); rd.onload=ev=>{files.push({name:f.name,mime:f.type,dataUrl:ev.target.result,isImage:f.type.startsWith('image/')});renderChips();};
+    rd.readAsDataURL(f);
+  }
+  document.getElementById('fileInp').value='';
+}
+function removeFile(n){files=files.filter(f=>f.name!==n);renderChips();}
+function renderChips(){document.getElementById('chipList').innerHTML=files.map(f=>`<div class="chip"><span>${f.isImage?'🖼':f.mime==='application/pdf'?'📄':'📝'}</span><span class="chip-n" title="${esc(f.name)}">${esc(f.name)}</span><span class="chip-t">${f.isImage?'IMG':f.mime==='application/pdf'?'PDF':'TXT'}</span><span class="chip-x" onclick="removeFile('${esc(f.name)}')">✕</span></div>`).join('');}
+function buildContent(prompt){
+  const c=[];
+  for(const f of files){try{const b64=f.dataUrl.split(',')[1];if(f.isImage)c.push({type:'image',source:{type:'base64',media_type:f.mime,data:b64}});else if(f.mime==='application/pdf')c.push({type:'document',source:{type:'base64',media_type:'application/pdf',data:b64}});else{try{c.push({type:'text',text:`[File:${f.name}]\n${atob(b64)}`});}catch(e){}}}catch(e){}}
+  c.push({type:'text',text:`Generate a complete guide for: ${prompt}`});
+  return c;
+}
+
+// ── PROMPT ─────────────────────────────────────────────────────────────────
+function fill(k){document.getElementById('promptInp').value=EXAMPLES[k];updateCC();document.getElementById('promptInp').focus();}
+document.getElementById('promptInp').addEventListener('input',updateCC);
+document.getElementById('promptInp').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))generate();});
+function updateCC(){
+  const ta=document.getElementById('promptInp'),val=ta.value;
+  document.getElementById('cc').textContent=val.length+' / 2000 · Ctrl+Enter to generate';
+  ta.style.height='auto'; ta.style.height=Math.min(ta.scrollHeight,320)+'px';
+  ta.style.overflowY=ta.scrollHeight>320?'auto':'hidden';
+  const pills=document.getElementById('pillRow');
+  if(pills) pills.classList.toggle('collapsed',val.length>60);
+}
+
+// ── SCREENS ────────────────────────────────────────────────────────────────
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function goHome(){localStorage.removeItem(LS_CURRENT);editMode=false;renderHomeHistory();show('homeScreen');setHdr('home');}
+function openOv(id){document.getElementById(id).classList.add('open');}
+function closeOv(id){document.getElementById(id).classList.remove('open');}
+function showErr(msg){const e=document.getElementById('errBox');e.innerHTML=`⚠ ${msg}`;e.style.display='block';}
+function showToast(msg){
+  let t=document.getElementById('toast');
+  if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;bottom:24px;right:24px;background:var(--green);color:#000;font-family:Orbitron,sans-serif;font-size:.62rem;padding:9px 16px;border-radius:3px;z-index:9999;letter-spacing:.08em;transition:opacity .3s';document.body.appendChild(t);}
+  t.textContent=msg; t.style.opacity='1';
+  clearTimeout(t._to); t._to=setTimeout(()=>{t.style.opacity='0';},2000);
+}
+
+function setHdr(mode){
+  const r=document.getElementById('hdrR');
+  const hist=getHistory();
+  const badge=`<span class="badge" id="ownerBadge" style="display:${ownerMode?'inline-block':'none'}">⚙ OWNER</span>`;
+  if(mode==='home'){
+    r.innerHTML=(hist.length?`<button class="btn btn-gh btn-sm" onclick="showHistory()">📋 HISTORY (${hist.length})</button>`:'')+
+      `<button class="btn btn-gh btn-sm" onclick="openSettingsMod()">⚙ SETTINGS</button>${badge}`;
+  } else if(mode==='guide'){
+    r.innerHTML=`<button class="btn btn-gh btn-sm" onclick="goHome()">← HOME</button>`+
+      `<button class="btn btn-gh btn-sm" onclick="showHistory()">📋 HISTORY</button>`+
+      `<button class="btn btn-y btn-sm" onclick="startEdit()">✏ EDIT</button>`+
+      `<button class="btn btn-gh btn-sm" onclick="openOv('shareMod');resetShareUI()">🔗 SHARE</button>`+
+      `<button class="btn btn-g btn-sm" onclick="openOv('exportMod')">↓ EXPORT</button>`+
+      `<button class="btn btn-gh btn-sm" onclick="openSettingsMod()">⚙</button>${badge}`;
+  } else if(mode==='guide-shared'){
+    r.innerHTML=`<a href="/" class="btn btn-o btn-sm">BUILD YOUR OWN →</a>`;
+  } else if(mode==='history'){
+    r.innerHTML=`<button class="btn btn-gh btn-sm" onclick="openSettingsMod()">⚙ SETTINGS</button>${badge}`;
+  }
+}
+
+function openSettingsMod(){buildSettingsUI();openOv('settingsMod');}
+
+// ── GENERATE ───────────────────────────────────────────────────────────────
+async function generate(){
+  const prompt=document.getElementById('promptInp').value.trim();
+  document.getElementById('errBox').style.display='none';
+  if(!prompt){showErr('Please describe your project first.');return;}
+  const k=getKey();
+  if(ownerMode&&(!k||!k.startsWith('sk-ant-'))){showErr('Enter and save a valid API key first.');return;}
+  show('genScreen'); setHdr('home');
+  const stats=['Analyzing your description...','Identifying steps and requirements...','Extracting specs and safety info...','Building guide structure...','Writing checklists and tables...','Finalizing your guide...'];
+  let si=0,prog=0;
+  const bar=document.getElementById('genBar'),stEl=document.getElementById('genSt');
+  const timer=setInterval(()=>{si=Math.min(si+1,stats.length-1);prog=Math.min(prog+Math.random()*14+6,85);stEl.textContent=stats[si];bar.style.width=prog+'%';},900);
+  try{
+    const g=await callAPI(k,prompt);
+    clearInterval(timer); bar.style.width='100%'; stEl.textContent='Guide complete!';
+    await new Promise(r=>setTimeout(r,500));
+    saveToHistory(g,prompt);
+    renderHomeHistory();
+    guide=g; checks={}; editMode=false;
+    renderGuide(g);
+    setTimeout(loadSuggestions,100);
+  }catch(err){clearInterval(timer);show('homeScreen');setHdr('home');showErr(err.message);}
+}
+
+async function callAPI(k,prompt){
+  if(!ownerMode){
+    const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,files:files.map(f=>({name:f.name,mime:f.mime,dataUrl:f.dataUrl,isImage:f.isImage}))})});
+    const d=await r.json(); if(!r.ok||d.error) throw new Error(d.error||`HTTP ${r.status}`);
+    if(!d.guide) throw new Error('No guide returned.'); return d.guide;
+  }
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',
+    headers:{'Content-Type':'application/json','x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:'claude-opus-4-5',max_tokens:4000,system:SYSTEM,messages:[{role:'user',content:buildContent(prompt)}]})});
+  const d=await r.json();
+  if(!r.ok) throw new Error(d?.error?.message||`HTTP ${r.status}`);
+  let raw=''; if(Array.isArray(d.content)) for(const b of d.content) if(b.type==='text') raw+=b.text;
+  if(!raw.trim()) throw new Error('Empty API response.');
+  let js=raw.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```\s*$/,'').trim();
+  const a=js.indexOf('{'),b=js.lastIndexOf('}');
+  if(a===-1||b===-1) throw new Error('No JSON found.');
+  let parsed; try{parsed=JSON.parse(js.slice(a,b+1));}catch(e){throw new Error('JSON parse: '+e.message);}
+  if(!parsed.title||!Array.isArray(parsed.steps)||!parsed.steps.length) throw new Error('Invalid guide structure.');
+  return parsed;
+}
+
+// ── RENDER GUIDE ───────────────────────────────────────────────────────────
+function renderGuide(data, keepStep=false){
+  const s=getSettings();
+  accent = s.accentColor || data.accentColor || '#00e5ff';
+  if(!keepStep) curStep=0;
+  const te=document.getElementById('gTitle'); te.textContent=(data.icon||'⚡')+' '+data.title; te.style.color=accent; te.style.textShadow=`0 0 28px ${accent}44`;
+  document.getElementById('gSub').textContent=(data.subtitle||'').toUpperCase();
+  document.getElementById('pb').style.cssText=`background:linear-gradient(90deg,#00ff88,${accent});width:${Math.round(100/data.steps.length)}%`;
+  document.getElementById('snav').innerHTML=data.steps.map((s,i)=>`<button class="sbtn${i===curStep?' active':''}" id="nb-${i}" style="${i===curStep?`background:${accent};border-color:${accent};color:#000`:''}" onclick="goStep(${i})">${i+1}. ${s.title.substring(0,9)}</button>`).join('');
+  document.getElementById('stepsCont').innerHTML=data.steps.map((s,i)=>`
+    <div class="sp${i===curStep?' active':''}" id="sp-${i}">
+      <div class="sc">
+        <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,${accent},transparent)"></div>
+        <div class="sh" style="color:${accent}"><div class="sn" style="background:${accent}">${i+1}</div>${esc(s.title)}</div>
+        ${editMode ? renderEditStep(s,i) : (s.blocks||[]).map((b,bi)=>rBlock(b,i,bi)).join('')}
+      </div>
+    </div>`).join('');
+  renderNR();
+  document.getElementById('editBar').classList.toggle('show', editMode);
+  show('guideScreen'); setHdr('guide'); window.scrollTo(0,0);
+}
+
+function rBlock(b,si,bi){
+  const c=(b.content||'').trim(); if(!c) return '';
+  const k=`${si}-${bi}`;
+  if(b.type==='text') return `<p class="tb">${esc(c).replace(/\n/g,'<br>')}</p>`;
+  if(b.type==='warn') return `<div class="wb">${esc(c).replace(/\n/g,'<br>')}</div>`;
+  if(b.type==='info') return `<div class="ib">${esc(c).replace(/\n/g,'<br>')}</div>`;
+  if(b.type==='good') return `<div class="gb">${esc(c).replace(/\n/g,'<br>')}</div>`;
+  if(b.type==='checklist'){return `<ul class="cl">${c.split('\n').filter(l=>l.trim()).map((item,i)=>`<li class="ci"><div class="cb" id="cb-${k}-${i}" onclick="tick('${k}-${i}')"></div><span>${esc(item.trim())}</span></li>`).join('')}</ul>`;}
+  if(b.type==='table'){
+    const rows=c.split('\n').filter(l=>l.trim()); if(rows.length<2) return '';
+    return `<table class="dt"><thead><tr>${rows[0].split('|').map(h=>`<th style="background:${accent}18;color:${accent}">${esc(h.trim())}</th>`).join('')}</tr></thead><tbody>${rows.slice(1).map((r,ri)=>`<tr>${r.split('|').map(cell=>`<td>${esc(cell.trim())}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  }
+  return '';
+}
+
+function tick(k){checks[k]=!checks[k];const el=document.getElementById('cb-'+k);if(!el)return;if(checks[k]){el.classList.add('on');el.textContent='✓';}else{el.classList.remove('on');el.textContent='';}}
+
+function goStep(n){
+  document.querySelectorAll('.sp').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sbtn').forEach(b=>{b.style.background='';b.style.borderColor='';b.style.color='';});
+  document.getElementById('sp-'+n).classList.add('active');
+  const nb=document.getElementById('nb-'+n); nb.style.background=accent; nb.style.borderColor=accent; nb.style.color='#000';
+  curStep=n; document.getElementById('pb').style.width=Math.round((n+1)/guide.steps.length*100)+'%';
+  renderNR(); window.scrollTo(0,0);
+}
+
+function renderNR(){
+  const n=curStep,tot=guide.steps.length;
+  document.getElementById('nr').innerHTML=
+    `<button class="btn btn-o" onclick="goStep(${n-1})" ${n===0?'disabled':''} style="border-color:${accent};color:${accent}">← PREV</button>`+
+    (n<tot-1?`<button class="btn btn-a" onclick="goStep(${n+1})" style="background:${accent};border-color:${accent}">NEXT →</button>`:`<button class="btn btn-gh" disabled style="border-color:var(--green);color:var(--green)">✓ COMPLETE</button>`);
+}
+
+// ── EDIT MODE ───────────────────────────────────────────────────────────────
+function startEdit(){
+  editSnapshot = JSON.parse(JSON.stringify(guide));
+  editMode=true;
+  renderGuide(guide, true);
+}
+
+function cancelEdit(){
+  guide = editSnapshot; editSnapshot=null; editMode=false;
+  renderGuide(guide, true);
+}
+
+function commitEdit(){
+  // Collect all edits from DOM
+  collectEdits();
+  editMode=false; editSnapshot=null;
+  if(guide.id) updateInHistory(guide.id, {title:guide.title,subtitle:guide.subtitle,steps:guide.steps});
+  renderGuide(guide, true);
+  showToast('Changes saved ✓');
+}
+
+function collectEdits(){
+  // Title/subtitle
+  const titleEl=document.getElementById('editTitle');
+  const subEl=document.getElementById('editSub');
+  if(titleEl) guide.title=titleEl.value.trim()||guide.title;
+  if(subEl) guide.subtitle=subEl.value.trim();
+  // Steps
+  guide.steps.forEach((step,si)=>{
+    const stitleEl=document.getElementById(`estitle-${si}`);
+    if(stitleEl) step.title=stitleEl.value.trim()||step.title;
+    // Blocks
+    const newBlocks=[];
+    document.querySelectorAll(`[data-step="${si}"][data-block]`).forEach(el=>{
+      const bi=parseInt(el.dataset.block);
+      const type=el.dataset.type;
+      const content=el.value;
+      if(content.trim()) newBlocks.push({type,content});
+    });
+    if(newBlocks.length) step.blocks=newBlocks;
+  });
+}
+
+function renderEditStep(step,si){
+  return `
+    <div style="margin-bottom:10px">
+      <div style="font-size:.6rem;color:var(--dim2);margin-bottom:3px">STEP TITLE</div>
+      <input class="edit-field" id="estitle-${si}" value="${esc(step.title)}">
+    </div>
+    ${(step.blocks||[]).map((b,bi)=>`
+      <div class="block-edit" data-si="${si}" data-bi="${bi}">
+        <div class="block-edit-hdr">
+          <span class="block-type-tag" style="background:${BLOCK_COLORS[b.type]||'#444'}22;color:${BLOCK_COLORS[b.type]||'#aaa'};border:1px solid ${BLOCK_COLORS[b.type]||'#444'}44">${b.type.toUpperCase()}</span>
+          <select class="edit-field" style="width:auto;margin-left:6px;padding:2px 6px;font-size:.65rem" onchange="changeBlockType(${si},${bi},this.value)">
+            ${BLOCK_TYPES.map(t=>`<option value="${t}"${t===b.type?' selected':''}>${t}</option>`).join('')}
+          </select>
+          <span class="block-del-btn" onclick="deleteBlock(${si},${bi})">✕ remove</span>
+        </div>
+        <textarea data-step="${si}" data-block="${bi}" data-type="${b.type}" class="edit-field" style="min-height:54px;resize:vertical">${esc(b.content||'')}</textarea>
+      </div>`).join('')}
+    <div class="add-block-row">
+      ${BLOCK_TYPES.map(t=>`<button class="btn btn-gh btn-sm" style="border-color:${BLOCK_COLORS[t]}44;color:${BLOCK_COLORS[t]}" onclick="addBlock(${si},'${t}')">+ ${t}</button>`).join('')}
+    </div>`;
+}
+
+function changeBlockType(si,bi,newType){
+  collectEdits();
+  guide.steps[si].blocks[bi].type=newType;
+  // Update textarea data-type
+  const ta=document.querySelector(`[data-step="${si}"][data-block="${bi}"]`);
+  if(ta) ta.dataset.type=newType;
+}
+
+function deleteBlock(si,bi){
+  collectEdits();
+  guide.steps[si].blocks.splice(bi,1);
+  renderGuide(guide,true);
+}
+
+function addBlock(si,type){
+  collectEdits();
+  guide.steps[si].blocks.push({type,content:''});
+  renderGuide(guide,true);
+  // Focus the new textarea
+  setTimeout(()=>{
+    const items=document.querySelectorAll(`[data-step="${si}"][data-block]`);
+    if(items.length) items[items.length-1].focus();
+  },50);
+}
+
+// ── SHARE ─────────────────────────────────────────────────────────────────
+function resetShareUI(){
+  document.getElementById('shareContent').innerHTML=`<button class="btn btn-a" onclick="doShare()" id="shareBtn">⚡ GENERATE LINK</button>`;
+}
+
+async function doShare(){
+  if(!guide) return;
+  const btn=document.getElementById('shareBtn');
+  btn.disabled=true; btn.textContent='Generating...';
+  try{
+    const r=await fetch('/api/share',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({guide})});
+    const d=await r.json();
+    if(!r.ok||!d.url) throw new Error(d.error||'Share failed');
+    const fullUrl=location.origin+d.url;
+    document.getElementById('shareContent').innerHTML=`
+      <div style="font-size:.72rem;color:var(--dim2);margin-bottom:6px">Link copied! Share this URL:</div>
+      <div class="share-url-box" onclick="copyUrl('${fullUrl}')" title="Click to copy">${fullUrl}</div>
+      <div style="font-size:.67rem;color:var(--dim);margin-top:4px">Click URL to copy • Link works for anyone</div>`;
+    copyUrl(fullUrl);
+  }catch(e){document.getElementById('shareContent').innerHTML=`<div style="color:var(--red);font-size:.77rem">⚠ ${e.message}</div><button class="btn btn-a btn-sm" onclick="resetShareUI()">TRY AGAIN</button>`;}
+}
+
+function copyUrl(url){
+  navigator.clipboard.writeText(url).then(()=>showToast('Link copied!')).catch(()=>{});
+}
+
+// ── EXPORT HTML ────────────────────────────────────────────────────────────
+function doExportHTML(){
+  if(!guide) return; closeOv('exportMod');
+  const acc=accent, tot=guide.steps.length, b=getBrand(), s=getSettings();
+  const fontCss = s.font ? (FONTS.find(f=>f.id===s.font)||FONTS[0]).css : FONTS[0].css;
+  const isLight = s.theme==='light';
+  const bgColor = isLight ? '#f0f4f8' : '#0a0c0f';
+  const panelColor = isLight ? '#ffffff' : '#111418';
+  const borderColor = isLight ? '#d0dae6' : '#1e2530';
+  const textColor = isLight ? '#1a2a3a' : '#c8d8e8';
+  const dimColor = isLight ? '#7a8a9a' : '#4a5a6a';
+
+  const stH=guide.steps.map((s,i)=>`<div class="sp${i===0?' active':''}" id="sp-${i}"><div class="sc"><div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,${acc},transparent)"></div><div class="sh" style="color:${acc}"><div class="sn" style="background:${acc}">${i+1}</div>${esc(s.title)}</div>${(s.blocks||[]).map((bl,bi)=>rBlock(bl,i,bi)).join('')}</div></div>`).join('');
+  const nH=guide.steps.map((s,i)=>`<button class="sbtn${i===0?' active':''}" id="nb-${i}" style="${i===0?`background:${acc};border-color:${acc};color:#000`:''}" onclick="goStep(${i})">${i+1}. ${s.title.substring(0,9)}</button>`).join('');
+  const brandLine = b.name||b.tagline ? `<div style="text-align:center;margin-top:6px;font-size:.65rem;color:${dimColor};letter-spacing:.1em">${esc(b.name||'')}${b.name&&b.tagline?' // ':''}${esc(b.tagline||'')}</div>` : '';
+
+  const html=`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(guide.title)}</title><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Inter:wght@400;500&family=Roboto+Mono&display=swap" rel="stylesheet"><style>*{box-sizing:border-box;margin:0;padding:0}body{background:${bgColor};color:${textColor};font-family:${fontCss};padding:20px;min-height:100vh}${isLight?'':"body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.025) 2px,rgba(0,0,0,.025) 4px);pointer-events:none;z-index:9999}"}.g-title{font-family:'Orbitron',sans-serif;font-size:clamp(1rem,3vw,1.7rem);color:${acc};text-align:center;letter-spacing:.13em;margin-bottom:4px;text-shadow:0 0 28px ${acc}44}.g-sub{text-align:center;color:${dimColor};font-size:.75rem;margin-bottom:6px;letter-spacing:.1em}.pw{background:${borderColor};height:3px;border-radius:2px;margin-bottom:16px;overflow:hidden;margin-top:14px}.pb{height:100%;background:linear-gradient(90deg,#00ff88,${acc});transition:width .4s}.snav{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}.sbtn{background:${panelColor};border:1px solid ${borderColor};color:${dimColor};font-family:'Orbitron',sans-serif;font-size:.52rem;padding:5px 10px;cursor:pointer;border-radius:2px}.sp{display:none}.sp.active{display:block}.sc{background:${panelColor};border:1px solid ${borderColor};border-radius:4px;padding:18px;margin-bottom:14px;position:relative;overflow:hidden}.sh{font-family:'Orbitron',sans-serif;font-size:.78rem;letter-spacing:.1em;margin-bottom:12px;display:flex;align-items:center;gap:10px}.sn{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.66rem;font-weight:900;flex-shrink:0;color:#000}.wb{background:rgba(255,59,59,.1);border:1px solid rgba(255,59,59,.4);border-radius:3px;padding:9px 12px;margin-bottom:10px;color:#ff6666;font-size:.77rem;line-height:1.6}.wb::before{content:'⚠ ';font-weight:bold}.ib{background:rgba(0,229,255,.07);border:1px solid rgba(0,229,255,.25);border-radius:3px;padding:9px 12px;margin-bottom:10px;color:#44aabb;font-size:.77rem;line-height:1.6}.gb{background:rgba(0,255,136,.07);border:1px solid rgba(0,255,136,.25);border-radius:3px;padding:9px 12px;margin-bottom:10px;color:#44bb88;font-size:.77rem;line-height:1.6}.gb::before{content:'✓ ';font-weight:bold}.tb{font-size:.81rem;line-height:1.7;margin-bottom:8px}.cl{list-style:none;margin:6px 0}.ci{padding:5px 0;border-bottom:1px solid ${borderColor};font-size:.79rem;display:flex;align-items:flex-start;gap:8px;line-height:1.5}.ci:last-child{border-bottom:none}.cb{width:15px;height:15px;border:1px solid ${dimColor};border-radius:2px;flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;margin-top:2px;font-size:10px;color:#000}.cb.on{background:#00ff88;border-color:#00ff88}.dt{width:100%;border-collapse:collapse;font-size:.75rem;margin:8px 0}.dt th{padding:7px 8px;text-align:left;border:1px solid ${borderColor};font-family:'Orbitron',sans-serif;font-size:.59rem;background:${acc}18;color:${acc}}.dt td{padding:6px 8px;border:1px solid ${borderColor};vertical-align:top;line-height:1.5}.dt tr:nth-child(even) td{background:rgba(0,0,0,.04)}.nr{display:flex;justify-content:space-between;margin-top:16px;gap:10px}.btn{font-family:'Orbitron',sans-serif;font-size:.56rem;padding:7px 12px;border-radius:2px;cursor:pointer;letter-spacing:.07em;border:1px solid transparent}.btn:disabled{opacity:.3;cursor:not-allowed}.btn-o{background:transparent;color:${acc};border-color:${acc}}.btn-a{background:${acc};color:#000}.btn-gh{background:transparent;color:${dimColor};border-color:${borderColor}}</style></head><body><div class="g-title">${guide.icon||'⚡'} ${esc(guide.title)}</div><div class="g-sub">${esc((guide.subtitle||'').toUpperCase())}</div>${brandLine}<div class="pw"><div class="pb" id="pb" style="width:${Math.round(100/tot)}%"></div></div><div class="snav">${nH}</div>${stH}<div class="nr" id="nr"></div><script>var c=0,t=${tot},ac='${acc}';function goStep(n){document.querySelectorAll('.sp').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.sbtn').forEach(b=>{b.style.background='';b.style.borderColor='';b.style.color='';});document.getElementById('sp-'+n).classList.add('active');var nb=document.getElementById('nb-'+n);nb.style.background=ac;nb.style.borderColor=ac;nb.style.color='#000';c=n;document.getElementById('pb').style.width=((n+1)/t*100)+'%';rn();window.scrollTo(0,0);}function tick(k){var el=document.getElementById('cb-'+k);if(!el)return;var on=el.classList.toggle('on');el.textContent=on?'✓':'';}function rn(){document.getElementById('nr').innerHTML='<button class="btn btn-o" onclick="goStep('+(c-1)+')" '+(c===0?'disabled':'')+'>← PREV<\/button>'+(c<t-1?'<button class="btn btn-a" onclick="goStep('+(c+1)+')">NEXT →<\/button>':'<button class="btn btn-gh" disabled style="border-color:#00ff88;color:#00ff88">✓ COMPLETE<\/button>');}rn();<\/script></body></html>`;
+  const blob=new Blob([html],{type:'text/html'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url; a.download=(guide.title||'guide').toLowerCase().replace(/[^a-z0-9]+/g,'_')+'.html'; a.click(); URL.revokeObjectURL(url);
+}
+
+// ── EXPORT PDF ─────────────────────────────────────────────────────────────
+function doExportPDF(){
+  if(!guide) return; closeOv('exportMod');
+  const acc=accent, b=getBrand(), s=getSettings();
+  const isLight=s.theme==='light';
+  const fontCss=s.font?(FONTS.find(f=>f.id===s.font)||FONTS[0]).css:FONTS[0].css;
+  const allSteps=guide.steps.map((s,i)=>{
+    const blocks=(s.blocks||[]).map((b,bi)=>rBlock(b,i,bi)).join('');
+    return `<div style="page-break-inside:avoid;margin-bottom:20px"><div class="sc"><div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,${acc},transparent)"></div><div class="sh" style="color:${acc}"><div class="sn" style="background:${acc}">${i+1}</div>${esc(s.title)}</div>${blocks}</div></div>`;
+  }).join('');
+  const brandLine=b.name||b.tagline?`<div class="g-sub" style="margin-bottom:20px">${esc(b.name||'')}${b.name&&b.tagline?' // ':''}${esc(b.tagline||'')}</div>`:'';
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${esc(guide.title)}</title><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Inter:wght@400;500&family=Roboto+Mono&display=swap" rel="stylesheet"><style>@page{margin:15mm;size:A4}*{box-sizing:border-box;margin:0;padding:0}body{background:${isLight?'#fff':'#0a0c0f'};color:${isLight?'#1a2a3a':'#c8d8e8'};font-family:${fontCss};padding:20px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.g-title{font-family:'Orbitron',sans-serif;font-size:1.4rem;color:${acc};text-align:center;letter-spacing:.13em;margin-bottom:4px}.g-sub{text-align:center;color:${isLight?'#7a8a9a':'#4a5a6a'};font-size:.74rem;margin-bottom:18px;letter-spacing:.1em}.sc{background:${isLight?'#f8fafc':'#111418'};border:1px solid ${isLight?'#d0dae6':'#1e2530'};border-radius:4px;padding:16px;position:relative;overflow:hidden}.sh{font-family:'Orbitron',sans-serif;font-size:.76rem;letter-spacing:.1em;margin-bottom:11px;display:flex;align-items:center;gap:10px;color:${acc}}.sn{width:23px;height:23px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.64rem;font-weight:900;flex-shrink:0;color:#000;background:${acc}}.wb{background:rgba(255,59,59,.12);border:1px solid rgba(255,59,59,.45);border-radius:3px;padding:8px 11px;margin-bottom:9px;color:#cc4444;font-size:.76rem;line-height:1.6}.wb::before{content:'⚠ ';font-weight:bold}.ib{background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.3);border-radius:3px;padding:8px 11px;margin-bottom:9px;color:${isLight?'#2288aa':'#88d8e8'};font-size:.76rem;line-height:1.6}.gb{background:rgba(0,255,136,.1);border:1px solid rgba(0,255,136,.3);border-radius:3px;padding:8px 11px;margin-bottom:9px;color:${isLight?'#228855':'#88ffcc'};font-size:.76rem;line-height:1.6}.gb::before{content:'✓ ';font-weight:bold}.tb{font-size:.79rem;line-height:1.7;margin-bottom:7px}.cl{list-style:none;margin:6px 0}.ci{padding:4px 0;border-bottom:1px solid ${isLight?'#d0dae6':'#1e2530'};font-size:.78rem;display:flex;align-items:flex-start;gap:8px;line-height:1.5}.ci:last-child{border-bottom:none}.cb{width:13px;height:13px;border:1px solid ${isLight?'#9a9a9a':'#4a5a6a'};border-radius:2px;flex-shrink:0;margin-top:2px}.dt{width:100%;border-collapse:collapse;font-size:.74rem;margin:7px 0}.dt th{padding:6px 8px;text-align:left;border:1px solid ${isLight?'#d0dae6':'#1e2530'};font-family:'Orbitron',sans-serif;font-size:.57rem;background:${acc}1a;color:${acc}}.dt td{padding:5px 8px;border:1px solid ${isLight?'#d0dae6':'#1e2530'};vertical-align:top;line-height:1.5}.dt tr:nth-child(even) td{background:rgba(0,0,0,.04)}</style></head><body><div class="g-title">${guide.icon||'⚡'} ${esc(guide.title)}</div><div class="g-sub">${esc((guide.subtitle||'').toUpperCase())}</div>${brandLine}${allSteps}</body></html>`;
+  const w=window.open('','_blank','width=820,height=920');
+  w.document.write(html); w.document.close(); w.onload=()=>{w.focus();w.print();};
+}
+
+// ── EXPORT IMAGE ───────────────────────────────────────────────────────────
+async function doExportImage(){
+  if(!guide) return;
+  const statusEl=document.getElementById('expStatus'); statusEl.textContent='Loading capture library...';
+  if(!window.html2canvas){
+    await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s);});
+  }
+  try{
+    statusEl.textContent='Capturing...';
+    const panel=document.querySelector('.sp.active'),card=panel?panel.querySelector('.sc'):null;
+    if(!card){statusEl.textContent='No step visible.';return;}
+    const origOv=card.style.overflow; card.style.overflow='visible';
+    const canvas=await html2canvas(card,{backgroundColor:getSettings().theme==='light'?'#ffffff':'#111418',scale:2,useCORS:true,logging:false});
+    card.style.overflow=origOv;
+    const lnk=document.createElement('a');
+    lnk.download=(guide.title+'_step_'+(curStep+1)+'_'+(guide.steps[curStep]?.title||'')).toLowerCase().replace(/[^a-z0-9]+/g,'_')+'.png';
+    lnk.href=canvas.toDataURL('image/png'); lnk.click();
+    statusEl.textContent='✓ Image downloaded!';
+    setTimeout(()=>{statusEl.textContent='';closeOv('exportMod');},1500);
+  }catch(e){statusEl.textContent='Capture failed: '+e.message;}
+}
+
+// ── UTILS ──────────────────────────────────────────────────────────────────
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+</script>
+</body>
+</html>
